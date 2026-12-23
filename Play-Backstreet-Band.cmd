@@ -1,13 +1,23 @@
 @echo off
 setlocal DisableDelayedExpansion
-pushd "%~dp0" || exit /b 1
-if not exist "project.godot" (
-  echo Extract the entire project first. Keep this file next to project.godot.
-  pause
-  exit /b 1
-)
+set "BB_HOME=%~dp0"
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -STA -Command ^
  "$ErrorActionPreference='Stop';" ^
+ "$docs=[Environment]::GetFolderPath('MyDocuments');" ^
+ "$localized=-join [char[]](1044,1086,1082,1091,1084,1077,1085,1090,1099);" ^
+ "$roots=@($env:BB_HOME,($env:USERPROFILE+'\OneDrive\'+$localized+'\GitHub\Backstreet-Band'),($docs+'\GitHub\Backstreet-Band'),($env:OneDrive+'\Documents\GitHub\Backstreet-Band'));" ^
+ "$saved=Join-Path $env:LOCALAPPDATA 'Backstreet-Band-project.txt';" ^
+ "if(Test-Path -LiteralPath $saved){$roots += [IO.File]::ReadAllText($saved)};" ^
+ "$root=$roots | Where-Object { [IO.File]::Exists($_+'\project.godot') -and [IO.File]::Exists($_+'\Main.tscn') -and [IO.File]::ReadAllText($_+'\project.godot').Contains('Backstreet Band') } | Select-Object -First 1;" ^
+ "if(!$root){" ^
+ "  Add-Type -AssemblyName System.Windows.Forms;" ^
+ "  $project=New-Object System.Windows.Forms.OpenFileDialog;" ^
+ "  $project.Title='Select Backstreet Band project.godot';" ^
+ "  $project.Filter='Godot project|project.godot';" ^
+ "  if($project.ShowDialog() -ne 'OK'){exit 0};" ^
+ "  $root=[IO.Path]::GetDirectoryName($project.FileName);" ^
+ "  [IO.File]::WriteAllText($saved,$root);" ^
+ "};" ^
  "$cache=Join-Path $env:LOCALAPPDATA 'Backstreet-Band-Godot4.txt';" ^
  "$exe=if(Test-Path -LiteralPath $cache){[IO.File]::ReadAllText($cache)};" ^
  "if(!$exe -or !(Test-Path -LiteralPath $exe -PathType Leaf)){" ^
@@ -21,11 +31,10 @@ if not exist "project.godot" (
  "    $exe=$dialog.FileName;" ^
  "  };" ^
  "};" ^
- "Start-Process -FilePath $exe -WorkingDirectory (Get-Location).Path -ArgumentList '--editor --path .';" ^
+ "Start-Process -FilePath $exe -WorkingDirectory $root -ArgumentList '--editor --path .';" ^
  "[IO.File]::WriteAllText($cache,$exe)"
 if errorlevel 1 (
   echo Open project.godot using Godot 4 Import.
   pause
   exit /b 1
 )
-popd
