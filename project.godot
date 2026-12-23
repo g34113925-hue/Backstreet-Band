@@ -23,3 +23,6 @@ pointing/emulate_mouse_from_touch=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.025,0.01,0.055,1)
+
+[editor_plugins]
+enabled=PackedStringArray("res://band/plugin.cfg")

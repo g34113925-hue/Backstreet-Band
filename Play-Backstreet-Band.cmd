@@ -1,6 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 set "BB_HOME=%~dp0"
+(
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -STA -Command ^
  "$ErrorActionPreference='Stop';" ^
  "$docs=[Environment]::GetFolderPath('MyDocuments');" ^
@@ -31,10 +32,22 @@ set "BB_HOME=%~dp0"
  "    $exe=$dialog.FileName;" ^
  "  };" ^
  "};" ^
- "Start-Process -FilePath $exe -WorkingDirectory $root -ArgumentList '--editor --path .';" ^
+ "$git=(Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source;" ^
+ "if(!$git){$git=Get-ChildItem -Path ($env:LOCALAPPDATA+'\GitHubDesktop\app-*\resources\app\git\cmd\git.exe') -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName};" ^
+ "$updated=$false;" ^
+ "if($git -and (Test-Path -LiteralPath ($root+'\.git'))){" ^
+ "  $origin=& $git -C $root remote get-url origin;" ^
+ "  $branch=& $git -C $root branch --show-current;" ^
+ "  $changes=& $git -C $root status --porcelain;" ^
+ "  if($LASTEXITCODE -eq 0 -and !$changes -and $branch -eq 'main' -and $origin -match '^(https://github\.com/|git@github\.com:)g34113925-hue/Backstreet-Band(\.git)?/?$'){" ^
+ "    $env:GIT_TERMINAL_PROMPT='0';" ^
+ "    & $git -C $root -c credential.interactive=false pull --no-rebase --ff-only --no-autostash origin main;" ^
+ "    $updated=($LASTEXITCODE -eq 0);" ^
+ "  };" ^
+ "};" ^
+ "if(!$updated){Write-Warning 'Update skipped. Playing local files. Check GitHub Desktop.'; Start-Sleep -Seconds 2};" ^
+ "Start-Process -FilePath $exe -WorkingDirectory $root -ArgumentList '--editor --path . Main.tscn -- --bb-play';" ^
  "[IO.File]::WriteAllText($cache,$exe)"
-if errorlevel 1 (
-  echo Open project.godot using Godot 4 Import.
-  pause
-  exit /b 1
+if errorlevel 1 pause
+exit /b
 )

@@ -1,2 +1,7 @@
 /.godot/
 /export_credentials.cfg
+
+# Local Godot import metadata for bundled artwork and audio
+/band/*.webp.import
+/band/*.mp3.import
+/Backstreet-Band-Neon-512.png.import
