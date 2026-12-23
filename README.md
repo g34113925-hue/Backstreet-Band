@@ -3,7 +3,7 @@
 ## Запуск у Godot 4
 
 1. Розпакуй архів або онови гілку `main` через GitHub Desktop.
-2. У Godot Standard натисни **Import** і вибери `project.godot` у корені папки.
+2. У Windows двічі клацни **Play-Backstreet-Band.cmd**. Якщо з’явиться вікно вибору, вкажи файл Godot 4 (.exe). Шлях збережеться в %LOCALAPPDATA%\Backstreet-Band-Godot4.txt. Для ручного запуску в Godot Standard натисни **Import** і вибери `project.godot` у корені папки.
 3. Дочекайся імпорту ресурсів і натисни **F5**. Головна сцена — `Main.tscn`.
 4. На 100% проведи вправо пальцем або затисни ліву кнопку миші й перетягни вправо. Натисни **Грати**. Кожен тап на сцені додає 12 нот.
 
@@ -11,13 +11,3 @@
 
 Гітарні семпли [nbrosowsky / Tone.js Instruments](https://github.com/nbrosowsky/tonejs-instruments) використано за [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Записи обрізано й транспоновано.
 
-## Додаткова браузерна версія в репозиторії
-
-1. Вибери Backstreet-Band і гілку `main`. Натисни **Fetch origin**, потім **Pull origin**, якщо є оновлення.
-2. Вибери **Repository → Show in Explorer** (Windows) або **Show in Finder** (macOS).
-3. У Windows двічі клацни **Play-Backstreet-Band.cmd**. На будь-якій системі можна відкрити **Backstreet-Band-Demo.html** у браузері. У цьому файлі є всі зображення та звук.
-4. Дочекайся 100%, затисни ліву кнопку миші, протягни вправо й відпусти. У меню натисни **Грати**.
-
-Якщо завантажив ZIP, спочатку розпакуй його. Для браузерного демо не потрібні інтернет, сервер або Godot.
-
-[Опис проєкту й авторство звуків](band/README.md)
