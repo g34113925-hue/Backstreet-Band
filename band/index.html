@@ -1,0 +1,99 @@
+<!doctype html><html lang=uk><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Backstreet Band</title>
+<style>
+*{touch-action:none;user-select:none;box-sizing:border-box}
+body{margin:0;height:100dvh;background:radial-gradient(#39124b,#050314 73%);display:grid;place-items:center;color:white;font:bold 16px system-ui}
+main{position:relative;width:min(100vw,56.25dvh);aspect-ratio:9/16;container-type:inline-size}
+section,img{position:absolute;inset:0;width:100%;height:100%;animation:fade .35s}img{pointer-events:none}
+@keyframes fade{from{opacity:0}}
+button{cursor:pointer;background:none;border:none;color:white;font:inherit}
+section button{position:absolute;left:10%;width:80%}
+button:active{background:#ffffff19}
+#intro{background:#090418;overflow:hidden}
+#intro.ready{cursor:grab}
+#intro.ready:active{cursor:grabbing}
+#foot{position:absolute;inset:74% 0 0;background:linear-gradient(transparent,#0b031b 20%,#090418 100%);text-align:center}
+#hint{position:absolute;top:20%;width:100%;font:900 4.45cqw monospace;letter-spacing:.035em;text-shadow:0 0 12px #f29}
+#rail{position:absolute;top:43%;left:9%;width:82%;height:20%;background:#2b1620;border:.5cqw solid #b87141;box-shadow:0 0 0 .6cqw #140913,0 0 3cqw #ff007344}
+#rail:after,#bar{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9.65%,#ffdea799 9.65% 10%),repeating-linear-gradient(#ccc9 0 .3cqw,transparent .3cqw 16.6667%)}
+#bar{width:var(--p,0%);background:repeating-linear-gradient(white 0 .38cqw,#f07 .38cqw,#86004a 16.6667%);box-shadow:0 0 3cqw #ff008f}
+#pick{position:absolute;left:var(--p,0%);width:7cqw;top:50%;transform:translate(-50%,-50%);z-index:1;filter:drop-shadow(0 0 5px #f08)}
+#cue{position:absolute;top:70%;width:100%;color:#63faff;font:900 5cqw monospace;letter-spacing:.2em;visibility:hidden}
+.ready #cue{visibility:visible;animation:move 1s ease-in-out infinite alternate}
+@keyframes move{to{transform:translateX(6%)}}
+#count{position:absolute;top:2%;left:11%;background:#090b20;color:#fff6df;font:bold 6.4cqw monospace;min-width:15%}
+dialog{width:min(90vw,380px);border:2px solid cyan;border-radius:12px;background:#100c28;color:#fff4d8;text-align:center;padding:24px}dialog::backdrop{background:#07031acc}
+dialog button{display:block;background:#bf006c;border:2px solid #ff41af;padding:12px;margin:18px auto 0;width:100%;border-radius:8px}
+input{width:100%;accent-color:#ff2899;margin:18px 0}a{color:cyan}
+</style>
+<main>
+<section id=intro><img src="load.webp"><div id=foot><div id=hint>ЗАВАНТАЖЕННЯ 0%</div>
+<div id=rail role=progressbar aria-label="Завантаження"><div id=bar></div>
+<svg id=pick viewBox="0 0 40 48"><path fill="#ff148d" stroke="#fff" stroke-width="3" d="M3 12 Q4 3 20 3 T37 12 Q35 28 20 45 Q5 29 3 12Z"/><path fill="white" d="M20 9L12 24H20L16 35L29 18H21L26 9Z"/></svg></div><div id=cue>❯❯❯</div></div></section>
+<section hidden id=menu><img src="menu.webp"><button aria-label="Грати" style="top:74%;height:12%" onclick="show('stage')"> </button><button aria-label="Налаштування" style="top:86%;height:8%" onclick="settings.showModal()"></button><button aria-label="Про гру" style="top:94%;height:6%" onclick="about.showModal()"></button></section>
+<section hidden id=stage><img src="stage.webp"><span id=count>320</span><button aria-label="Меню" style="top:0;left:84%;width:16%;height:11%" onclick="show('menu')"></button><button aria-label="Зіграти" style="top:12%;height:68%;width:100%;left:0" onclick="count.textContent=Number(count.textContent)+12"></button><button style="bottom:0;height:11%;width:100%;left:0;background:#08081c;font-size:4cqw" onclick="show('menu')">← У МЕНЮ</button></section>
+</main>
+<dialog id=settings><h2>Налаштування</h2><label>Гучність заставки<input type=range min=0 max=80 value=48 oninput="gain.gain.value=this.value/100"></label><button onclick="settings.close();beginIntro()">Повторити заставку</button><button onclick="settings.close()">Назад</button></dialog>
+<dialog id=about><h2>Backstreet Band</h2>Від гаража до великої сцени<p>Демо • Проведи вправо на заставці, щоб почути акорд.</p><small>Гітара • <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank">nbrosowsky / Tone.js Instruments</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank">CC BY 3.0</a><br>Семпли обрізано та транспоновано.</small><button onclick="about.close()">Назад</button></dialog>
+<script>
+const ctx=new AudioContext(),gain=ctx.createGain();gain.connect(ctx.destination);gain.gain.value=.48
+let completed=0
+const track=async task=>{const value=await task; completed++;return value}
+const ready=Promise.all(['0.mp3','1.mp3','2.mp3','3.mp3','4.mp3','5.mp3'].map(f=>track(fetch(f).then(r=>r.arrayBuffer()).then(data=>ctx.decodeAudioData(data)))))
+function show(id){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id)}
+async function introChord(){
+ ctx.resume()
+ const buffers=await ready
+ const t=ctx.currentTime+.01
+ const envelope=ctx.createGain()
+ envelope.connect(gain)
+ envelope.gain.setValueAtTime(1,t+.52)
+ envelope.gain.linearRampToValueAtTime(0,t+.8)
+ buffers.forEach((buffer,i)=>{
+  const source=ctx.createBufferSource()
+  source.buffer=buffer
+  source.connect(envelope)
+  source.start(t+i*.046)
+  source.stop(t+.81)
+ })
+}
+let down=null, failed=false
+Promise.all([ready,...Array.from(document.images,img=>track(img.decode()))]).catch(()=>failed=true)
+function beginIntro(){
+ show('intro')
+ intro.classList.remove('ready')
+ down=null
+ let start=performance.now(), value=0, prev=start
+ function frame(now){
+  if(failed){hint.textContent='Помилка • Натисни, щоб оновити';intro.onclick=()=>location.reload();return}
+  value=Math.min(completed/9,value+(now-prev)/2200)
+  prev=now
+  const percent=Math.floor(value*100)
+  rail.style.setProperty('--p',percent+'%')
+  rail.setAttribute('aria-valuenow',percent)
+  hint.textContent='ЗАВАНТАЖЕННЯ '+percent+'%'
+  if(value<1){requestAnimationFrame(frame);return}
+  hint.textContent='100%  ·  ПРОВЕДИ ВПРАВО'
+  intro.classList.add('ready')
+ }
+ frame(start)
+}
+beginIntro()
+intro.onpointerdown=e=>{
+ if(!intro.classList.contains('ready')||!e.isPrimary||e.button!==0)return
+ ctx.resume()
+ intro.setPointerCapture(e.pointerId)
+ down=e
+}
+intro.onpointercancel=intro.onlostpointercapture=()=>down=null
+intro.onpointerup=e=>{
+ if(!down||e.pointerId!==down.pointerId)return
+ const dx=e.clientX-down.clientX,dy=e.clientY-down.clientY
+ down=null
+ if(dx<intro.clientWidth*.20||dx<Math.abs(dy)*1.4)return
+ intro.classList.remove('ready')
+ introChord()
+ hint.textContent='ГОТОВО!'
+ intro.querySelector('img').animate([{filter:'brightness(1.42)'},{filter:'none'}],450)
+ setTimeout(()=>show('menu'),850)
+}
+</script></html>
