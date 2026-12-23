@@ -13,11 +13,15 @@ var start_point := Vector2.INF
 var switching := false
 var volume := 0.48
 var failed := false
+var riff_font := SystemFont.new()
 @onready var overlay: Control = $Overlay
 @onready var artwork: TextureRect = $Artwork
 @onready var splash := artwork.texture
 
 func _ready():
+ riff_font.font_names = PackedStringArray(["Impact", "Arial Black", "DejaVu Sans"])
+ riff_font.font_weight = 800
+ riff_font.font_italic = true
  overlay.draw.connect(paint)
  for file in FILES:
   if ResourceLoader.load_threaded_request("res://band/" + file) != OK:
@@ -133,6 +137,12 @@ func enter_menu():
 func line_text(text: String,y: int,px: int,ink := Color.WHITE):
  overlay.draw_string(ThemeDB.fallback_font,Vector2(0,y),text,HORIZONTAL_ALIGNMENT_CENTER,540,px,ink)
 
+func draw_intro_caption(caption: String):
+ var baseline := Vector2(0,790)
+ overlay.draw_string(riff_font,baseline+Vector2(2,3),caption,HORIZONTAL_ALIGNMENT_CENTER,540,25,Color("#ff1688"))
+ overlay.draw_string_outline(riff_font,baseline,caption,HORIZONTAL_ALIGNMENT_CENTER,540,25,4,DARK)
+ overlay.draw_string(riff_font,baseline,caption,HORIZONTAL_ALIGNMENT_CENTER,540,25,Color("#fff1fa"))
+
 func paint():
  match screen:
   Screen.INTRO:
@@ -142,7 +152,7 @@ func paint():
    if progress >= 1: caption = "100%   ·   ПРОВЕДИ ВПРАВО"
    if switching: caption = "ГОТОВО!"
    if failed: caption = "Помилка завантаження"
-   line_text(caption,790,25)
+   draw_intro_caption(caption)
    var x := 50+440*progress
    overlay.draw_rect(Rect2(47,813,446,54),Color("#572537"))
    overlay.draw_rect(Rect2(50,816,440*progress,48),Color("#a70455"))
